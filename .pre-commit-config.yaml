@@ -1,0 +1,26 @@
+# Copyright 2026 Yifei Yan
+# SPDX-License-Identifier: Apache-2.0
+
+repos:
+# Ruff runs from the project venv rather than the ruff-pre-commit mirror, so uv.lock is
+# its only pin. `--frozen` stops `uv run` from rewriting the tracked uv.lock when it
+# disagrees with pyproject.toml, which would make pre-commit reject the push.
+# `markdown` is listed for ruff-format because ruff formats Python code blocks in
+# Markdown.
+- repo: local
+  hooks:
+    - id: ruff-check
+      name: ruff check
+      entry: uv run --frozen ruff check --force-exclude
+      language: system
+      types_or: [python, pyi, jupyter]
+      args: [--fix]
+      require_serial: true
+      stages: [pre-push]
+    - id: ruff-format
+      name: ruff format
+      entry: uv run --frozen ruff format --force-exclude
+      language: system
+      types_or: [python, pyi, jupyter, markdown]
+      require_serial: true
+      stages: [pre-push]

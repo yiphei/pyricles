@@ -1,0 +1,14 @@
+# Copyright 2026 Yifei Yan
+# SPDX-License-Identifier: Apache-2.0
+
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: pyricles
+authors:
+  - family-names: Yan
+    given-names: Yifei
+repository-code: "https://github.com/yiphei/pyricles"
+url: "https://github.com/yiphei/pyricles"
+license: Apache-2.0
+date-released: 2026-12-01

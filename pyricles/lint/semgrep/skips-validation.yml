@@ -1,0 +1,19 @@
+# Copyright 2026 Yifei Yan
+# SPDX-License-Identifier: Apache-2.0
+
+rules:
+  - id: skips-validation
+    languages: [python]
+    severity: WARNING
+    # Graphs are authored under `data/`; the framework's own uses are not held to it.
+    paths:
+      include:
+        - /data/
+    message: >-
+      model_copy and model_construct build a pydantic model without validating it,
+      so none of the schema's checks, text limits included, run on the result. Build
+      the schema with its constructor instead, passing the fields of the one it is
+      made from. This rule cannot be silenced with `# nosemgrep`.
+    pattern-either:
+      - pattern: $MODEL.model_copy(...)
+      - pattern: $MODEL.model_construct(...)

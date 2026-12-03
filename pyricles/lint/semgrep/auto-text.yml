@@ -1,0 +1,23 @@
+# Copyright 2026 Yifei Yan
+# SPDX-License-Identifier: Apache-2.0
+
+rules:
+  - id: auto-text
+    languages: [python]
+    severity: WARNING
+    # Graphs are authored under `data/`; the framework's own uses are not held to it.
+    paths:
+      include:
+        - /data/
+    message: >-
+      AutoText makes the agent recite fixed words, which a customer hears as a script.
+      Keep it for wording that must be verbatim, such as a legal disclaimer or a
+      sentence a policy mandates word for word. Otherwise let the model word the
+      reply: make an AutoSystemReminder that says what to tell the customer, in a
+      sequence whose next_request_args are {"tool_choice": "none"}, so that the model
+      must reply. Also reword any node instruction that tells the model the message
+      is sent for it. Where the words must be verbatim, acknowledge it on the line with
+      `# nosemgrep: auto-text`.
+    pattern-either:
+      - pattern: pyricles.orchestration.AutoText(...)
+      - pattern: pyricles.orchestration.schemas.automation.AutoText(...)

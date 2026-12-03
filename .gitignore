@@ -1,0 +1,26 @@
+# Copyright 2026 Yifei Yan
+# SPDX-License-Identifier: Apache-2.0
+
+__pycache__/
+*.egg-info/
+.venv/
+
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+
+.env
+
+.logfire/
+
+.DS_Store
+
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+.claude/agent-memory/
+.claude/plans/
+
+/bench_runs/

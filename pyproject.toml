@@ -1,0 +1,168 @@
+# Copyright 2026 Yifei Yan
+# SPDX-License-Identifier: Apache-2.0
+
+[project]
+name = "pyricles"
+version = "0.1.0"
+description = "pyricles"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.14"
+dependencies = [
+    "astroid==4.3.4",
+    "httpx2==2.16.2",
+    "logfire==6.0.1",
+    "pydantic==2.14.4",
+    "pydantic-ai-slim[evals,openrouter]==2.73.0",
+    "python-dotenv==1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "basedpyright==1.40.2",
+    "pre-commit==4.7.0",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "pytest-mock==3.17.0",
+    "pytest-split==0.11.0",
+    "pytest-timeout==2.4.0",
+    "pytest-xdist==3.8.0",
+    "ruff==0.17.6",
+]
+# Never installed with the project (see `conflicts`) because Semgrep pins OpenTelemetry
+# below what Logfire requires. The Semgrep recipes run it with `uv run --isolated`.
+semgrep = ["semgrep==1.186.0"]
+
+[tool.uv]
+# The oldest uv that supports every setting below.
+required-version = ">=0.12"
+# Declaring a conflict with the project itself is a preview feature of uv: should an
+# upgrade of uv change it, `uv lock` fails on these two lines.
+conflicts = [[{ group = "semgrep" }, { package = "pyricles" }]]
+preview-features = ["package-conflicts"]
+exclude-newer = "1 week"
+
+[tool.ruff.lint]
+select = ["ALL"]
+# Ruff recommends disabling COM812 when using its formatter.
+# CPY001 is off: `just license-check` enforces the exact headers, on every file type.
+ignore = ["D", "COM812", "TC006", "EM", "TRY003", "CPY001"]
+
+# `assert` (S101) is refused only in the source packages, where `python -O` strips it;
+# the negated glob matches every file not under them.
+[tool.ruff.lint.per-file-ignores]
+"!{pyricles,bench,data}/**" = ["S101"]
+# Semgrep rule test cases: the `ruleid`/`ok` markers look like commented-out code, and
+# the directory is not a package.
+"tests/lint/semgrep/*.py" = ["ERA001", "INP001"]
+# Modules copied from tau2 stay as close to the fork as the type checker allows, so the
+# rules they violate are waived rather than fixed. `UP042` must stay off: a `StrEnum`
+# formats differently from tau2's `(str, Enum)` inside the f-strings that build tool
+# outputs.
+"bench/domains/telecom/{tools,user_tools,data_model,user_data_model}.py" = [
+    "A002", "ARG002", "C901", "E501", "ERA001", "F541", "FBT001", "FIX002", "FURB171",
+    "G004", "ICN001", "PERF401", "PLR0912", "PLR2004", "RET504", "RET505", "RUF059", "S101",
+    "SIM102", "SIM103", "SIM114", "TD002", "TD003", "TRY300", "UP042",
+]
+# The fork's tests for those modules, adapted only as far as this repo's style requires.
+"tests/bench/domains/telecom/test_{tools,user_tools}.py" = ["PLR2004", "PT011", "SLF001"]
+
+[tool.ruff.lint.pylint]
+max-args = 8
+
+[tool.ruff.lint.flake8-type-checking]
+# Pydantic resolves field annotations at class creation, so their imports must stay
+# runtime imports. Ruff does NOT walk the base-class chain, so every base a model may
+# subclass needs its own entry.
+runtime-evaluated-base-classes = [
+    "pydantic.BaseModel",
+    "pyricles.util.pydantic.DefaultBaseModel",
+    "pyricles.util.pydantic.NonFrozenDefaultBaseModel",
+    "pyricles.util.pydantic.LaxDefaultBaseModel",
+    "pyricles.util.pydantic.ArbitraryDefaultBaseModel",
+    "pyricles.orchestration.Input",
+    "pyricles.orchestration.schemas.Input",
+    "pyricles.orchestration.schemas.input_schema.Input",
+    "pyricles.orchestration.schemas.prompt_fields.PromptFields",
+    "pyricles.orchestration.schemas.var_refs.Computation",
+    "pyricles.orchestration.schemas.procedure_schema.ProcedureSchemaBase",
+    "pyricles.orchestration.GraphSchema",
+    "pyricles.orchestration.schemas.GraphSchema",
+    "pyricles.orchestration.schemas.graph_schema.GraphSchema",
+    "pyricles.orchestration.Procedure",
+    "pyricles.orchestration.procedure.Procedure",
+    "bench.domains.db.NonFrozenLaxDefaultBaseModel",
+    "bench.domains.db.DB",
+]
+
+[tool.pyright]
+typeCheckingMode = "basic"
+# basedpyright never analyses `.claude/hooks` from this root (a dot-directory);
+# .claude/hooks/pyrightconfig.json extends this table from a root of its own.
+strict = ["pyricles", "bench", "data", "tests", "scripts", ".claude/hooks"]
+exclude = ["**/node_modules", "**/__pycache__"]
+pythonVersion = "3.14"
+deprecateTypingAliases = true
+enableTypeIgnoreComments = false
+reportDeprecated = "error"
+reportAny = "error"
+reportExplicitAny = "error"
+reportIgnoreCommentWithoutRule = "error"
+reportUnnecessaryTypeIgnoreComment = "error"
+
+# Mocks and pytest fixtures are inherently `Any`. `root` shifts the import base, so
+# `extraPaths` restores resolution of `pyricles` and of the hook module.
+[[tool.pyright.executionEnvironments]]
+root = "tests"
+extraPaths = [".", ".claude/hooks"]
+reportAny = false
+reportExplicitAny = false
+
+[tool.coverage.run]
+source = ["pyricles", "bench", "data"]
+branch = true
+# CI shards combine their data in a separate job; relative paths keep that independent
+# of the checkout path.
+relative_files = true
+# The telecom modules copied from tau2 are tested with the fork's own (adapted) tests,
+# which do not reach every branch.
+omit = [
+    "*/tests/*",
+    "bench/domains/telecom/tools.py",
+    "bench/domains/telecom/user_tools.py",
+    "bench/domains/telecom/data_model.py",
+    "bench/domains/telecom/user_data_model.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# `exclude_lines` replaces coverage's defaults, where `exclude_also` would add to them.
+# Replacing them makes `# pragma: no cover` a no-op, so it cannot waive the 100% gate.
+exclude_lines = [
+    "if TYPE_CHECKING:",
+    "@overload",
+    # coverage's default for `...` bodies, which setting exclude_lines drops.
+    '^\s*(((async )?def .*?)?[\])]+(\s*->.*?)?:\s*)?\.\.\.\s*(#|$)',
+    'if __name__ == "__main__":',
+]
+# Empty (vs. the default `# pragma: no branch`) so that pragma is also a no-op and
+# cannot waive branch coverage.
+partial_branches = []
+fail_under = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = ["--strict-markers", "--strict-config"]
+filterwarnings = [
+    "error",
+    # Repeats `pyricles.util.pydantic.allow_schema_field_name`'s import-time
+    # filter, which pytest drops when it restores the warning filters after each phase.
+    'ignore:Field name "schema" in ".*" shadows an attribute in parent:UserWarning',
+]
+empty_parameter_set_mark = "fail_at_collect"
+timeout = 60

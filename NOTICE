@@ -1,0 +1,43 @@
+pyricles
+Copyright 2026 Yifei Yan
+
+This repository includes material from tau2-bench
+(https://github.com/sierra-research/tau2-bench, via the fork at
+https://github.com/yiphei/tau2-bench), Copyright (c) 2025 Sierra Research,
+distributed under the MIT License:
+
+  - bench/data/telecom/             telecom policies, databases, tasks and tool
+                                    schemas
+  - bench/data/user_simulator/simulation_guidelines_tools.md
+  - bench/domains/telecom/{data_model,user_data_model,tools,user_tools}.py
+                                    data models and toolkits adapted from the
+                                    tau2 telecom domain
+  - bench/domains/telecom/environment.py
+                                    sync_tools, adapted from tau2's
+                                    TelecomEnvironment
+  - bench/domains/common.py         the tool-type names, the tool lookup error
+                                    and the _process JSON serializer, adapted
+                                    from tau2's environment package
+  - bench/types.py                  UserInstructions.__str__, UserScenario.__str__
+                                    and Action.matches, adapted from tau2's task
+                                    schema
+
+The MIT License of tau2-bench:
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
